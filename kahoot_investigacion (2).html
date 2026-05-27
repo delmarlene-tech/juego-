@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kahoot — El Acento, Signos de Puntuación y Grafías</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Montserrat:wght@900&display=swap');
+
+  :root {
+    --bg: #1a1a2e;
+    --purple: #6c3fc5;
+    --pink: #e91e8c;
+    --teal: #00c9a7;
+    --yellow: #f7b731;
+    --red: #fc5c65;
+    --blue: #4a90d9;
+    --card: #16213e;
+    --text: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── PARTICLES ── */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: .15;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    from { transform: translateY(110vh) rotate(0deg); }
+    to   { transform: translateY(-10vh)  rotate(360deg); }
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: relative;
+    z-index: 1;
+    display: none;
+    min-height: 100vh;
+    padding: 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ── INTRO ── */
+  #intro {
+    text-align: center;
+    gap: 24px;
+  }
+  .logo {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2.4rem, 8vw, 5rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    animation: pulse 2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { filter: brightness(1); }
+    to   { filter: brightness(1.25) drop-shadow(0 0 20px #e91e8c88); }
+  }
+  .subtitle {
+    font-size: 1.15rem;
+    color: #aaa;
+    max-width: 500px;
+    line-height: 1.5;
+  }
+  .topic-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .badge {
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .badge.accent  { background: var(--purple); }
+  .badge.punct   { background: var(--pink); }
+  .badge.grafia  { background: var(--teal); color: #111; }
+
+  .btn-start {
+    margin-top: 8px;
+    padding: 18px 56px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 30px #e91e8c55;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-start:hover { transform: scale(1.06); box-shadow: 0 12px 40px #e91e8c88; }
+
+  .total-badge {
+    font-size: .95rem;
+    color: #888;
+  }
+
+  /* ── QUESTION SCREEN ── */
+  #game { gap: 20px; justify-content: flex-start; padding-top: 30px; }
+
+  .top-bar {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .q-counter {
+    font-weight: 900;
+    font-size: 1rem;
+    background: var(--purple);
+    padding: 6px 18px;
+    border-radius: 999px;
+  }
+  .score-display {
+    font-weight: 900;
+    font-size: 1rem;
+    background: var(--yellow);
+    color: #111;
+    padding: 6px 18px;
+    border-radius: 999px;
+  }
+  .category-tag {
+    font-size: .78rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* TIMER */
+  .timer-wrap {
+    width: 100%;
+    max-width: 800px;
+    height: 8px;
+    background: #333;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--teal), var(--yellow), var(--red));
+    transition: width .1s linear;
+  }
+  .timer-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1;
+    color: var(--yellow);
+    min-width: 44px;
+  }
+
+  .question-card {
+    width: 100%;
+    max-width: 800px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 32px;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.5;
+    box-shadow: 0 8px 32px #0008;
+    border: 2px solid #ffffff10;
+  }
+
+  .answers {
+    width: 100%;
+    max-width: 800px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 500px) { .answers { grid-template-columns: 1fr; } }
+
+  .ans-btn {
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform .12s, filter .12s;
+    box-shadow: 0 4px 16px #0006;
+  }
+  .ans-btn:hover:not(:disabled) { transform: scale(1.04); filter: brightness(1.1); }
+  .ans-btn:disabled { cursor: default; }
+  .ans-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: #ffffff25;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .ans-btn:nth-child(1) { background: #e83e3e; }
+  .ans-btn:nth-child(2) { background: #3490dc; }
+  .ans-btn:nth-child(3) { background: #f7b731; color: #111; }
+  .ans-btn:nth-child(4) { background: #38c172; }
+
+  .ans-btn.correct  { outline: 4px solid #fff; animation: bounceIn .4s; }
+  .ans-btn.wrong    { opacity: .4; }
+  @keyframes bounceIn {
+    0%  { transform: scale(.9); }
+    60% { transform: scale(1.1); }
+    100%{ transform: scale(1); }
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    background: #000c;
+    animation: fadeIn .25s;
+    padding: 24px;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .feedback-emoji { font-size: 5rem; animation: bounceIn .4s; }
+  .feedback-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    font-weight: 900;
+  }
+  .feedback-title.correct-title { color: var(--teal); }
+  .feedback-title.wrong-title   { color: var(--red); }
+  .feedback-explain {
+    max-width: 540px;
+    font-size: 1.05rem;
+    color: #ddd;
+    line-height: 1.55;
+    background: #ffffff15;
+    padding: 14px 22px;
+    border-radius: 14px;
+  }
+  .feedback-pts {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--yellow);
+  }
+  .btn-next {
+    margin-top: 8px;
+    padding: 14px 48px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--teal), var(--purple));
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 24px #00c9a755;
+    transition: transform .15s;
+  }
+  .btn-next:hover { transform: scale(1.06); }
+
+  /* ── RESULTS ── */
+  #results { gap: 24px; text-align: center; }
+  .results-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2rem, 7vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--yellow), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .score-circle {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(var(--teal) 0%, var(--purple) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    position: relative;
+    box-shadow: 0 0 40px #6c3fc577;
+  }
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .score-circle span { position: relative; }
+
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-box {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 28px;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 2px solid #ffffff10;
+  }
+  .stat-val { font-size: 2rem; font-weight: 900; color: var(--yellow); }
+
+  .summary-list {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .summary-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: .9rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border-left: 4px solid var(--red);
+  }
+  .summary-item.ok { border-left-color: var(--teal); }
+  .summary-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .summary-text { line-height: 1.4; }
+  .summary-text strong { color: var(--yellow); }
+
+  .btn-restart {
+    padding: 14px 48px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 24px #e91e8c55;
+    transition: transform .15s;
+  }
+  .btn-restart:hover { transform: scale(1.06); }
+
+  /* scrollbar */
+  .summary-list::-webkit-scrollbar { width: 6px; }
+  .summary-list::-webkit-scrollbar-track { background: #0003; border-radius: 999px; }
+  .summary-list::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<!-- floating particles -->
+<div id="particles"></div>
+
+<!-- ─── INTRO ─── -->
+<div id="intro" class="screen active">
+  <div class="logo">📚 Kahoot!</div>
+  <div style="font-family:'Montserrat',sans-serif;font-size:1.1rem;font-weight:900;color:#ccc;letter-spacing:1px;">
+    ORTOGRAFÍA ESPAÑOLA
+  </div>
+  <p class="subtitle">
+    Pon a prueba tus conocimientos sobre el <strong>acento</strong>,
+    los <strong>signos de puntuación</strong> y el uso de las <strong>grafías</strong>.
+  </p>
+  <div class="topic-badges">
+    <span class="badge accent">🔴 Acentuación</span>
+    <span class="badge punct">🔵 Puntuación</span>
+    <span class="badge grafia">🟢 Grafías</span>
+  </div>
+  <button class="btn-start" onclick="startGame()">¡Jugar ahora!</button>
+  <p class="total-badge">20 preguntas · 20 segundos c/u · máx 1000 pts</p>
+</div>
+
+<!-- ─── GAME ─── -->
+<div id="game" class="screen">
+  <div class="top-bar">
+    <span class="q-counter" id="qCounter">1 / 20</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="timer-num" id="timerNum">20</div>
+    </div>
+    <span class="score-display">⭐ <span id="scoreDisplay">0</span></span>
+  </div>
+  <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+  <span class="category-tag" id="catTag"></span>
+  <div class="question-card" id="qText"></div>
+  <div class="answers" id="answers"></div>
+</div>
+
+<!-- ─── RESULTS ─── -->
+<div id="results" class="screen">
+  <div class="results-title">🏆 Resultados</div>
+  <div class="score-circle"><span id="finalPct">0%</span></div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="statScore">0</div>Puntos</div>
+    <div class="stat-box"><div class="stat-val" id="statCorrect">0</div>Correctas</div>
+    <div class="stat-box"><div class="stat-val" id="statWrong">0</div>Incorrectas</div>
+    <div class="stat-box"><div class="stat-val" id="statStreak">0</div>Racha máx.</div>
+  </div>
+  <p style="color:#aaa;font-size:.95rem;">Revisa las preguntas que fallaste:</p>
+  <div class="summary-list" id="summaryList"></div>
+  <button class="btn-restart" onclick="restart()">🔄 Jugar otra vez</button>
+</div>
+
+<script>
+// ─── QUESTIONS ─────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  // ACENTUACIÓN
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"¿Cómo se llama el signo diacrítico que indica que una sílaba es tónica?",
+   opts:["Grafema","Tilde","Fonema","Diéresis"], ans:1,
+   exp:"La tilde o acento ortográfico es la pequeña raya que desciende de derecha a izquierda y se coloca sobre la vocal de la sílaba tónica."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"Las palabras AGUDAS llevan tilde cuando terminan en…",
+   opts:["Cualquier consonante","n, s o vocal","Vocal únicamente","Solo en -n"],
+   ans:1, exp:"Las palabras agudas se acentúan gráficamente cuando terminan en n, s o vocal. Ejemplos: redacción, jamás, recibí."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"¿Cuál de estas palabras es ESDRÚJULA?",
+   opts:["Jardín","Parque","Ejército","Comer"], ans:2,
+   exp:"Las esdrújulas llevan el acento en la ANTEPENÚLTIMA sílaba y siempre se tildan. 'Ejército' = é-jer-ci-to."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"Las palabras GRAVES llevan tilde cuando…",
+   opts:["Siempre","Nunca","NO terminan en n, s o vocal","Terminan en consonante"],
+   ans:2, exp:"Las palabras graves se tildan cuando NO terminan en n, s o vocal. Ejemplos: carácter, Pérez, César."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"¿Qué función del acento permite diferenciar palabras que solo se distinguen por la tonicidad?",
+   opts:["Función culminativa","Función contrastiva","Función distintiva","Función prosódica"],
+   ans:2, exp:"La función DISTINTIVA del acento permite diferenciar palabras que sólo se distinguen fónicamente por la presencia o ausencia de tonicidad."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"Las palabras SOBREESDRÚJULAS llevan tilde…",
+   opts:["Solo si terminan en vocal","Nunca","A veces","Siempre"], ans:3,
+   exp:"Las palabras sobreesdrújulas y esdrújulas se tildan SIEMPRE. Ejemplo: útilmente, coméntaselo."},
+  {cat:"🔴 Acentuación", bg:"#6c3fc5",
+   q:"¿Cuál es la sílaba tónica en la palabra 'BOLÍGRAFO'?",
+   opts:["bo","lí","gra","fo"], ans:1,
+   exp:"'Bolígrafo' es esdrújula: bo-LÍ-gra-fo. La sílaba tónica es -lí- (antepenúltima), por eso lleva tilde."},
+
+  // SIGNOS DE PUNTUACIÓN
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"¿Cuál es la función principal de los signos de puntuación?",
+   opts:["Decorar el texto","Delimitar frases y estructurar el texto","Indicar el acento","Separar sílabas"],
+   ans:1, exp:"Los signos de puntuación delimitan las frases y los párrafos, establecen jerarquía sintáctica y permiten comprender el mensaje."},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"¿Cuántos puntos forman los PUNTOS SUSPENSIVOS?",
+   opts:["Dos","Cuatro","Tres","Cinco"], ans:2,
+   exp:"Los puntos suspensivos son un signo formado por exactamente TRES puntos consecutivos (…), sin dejar espacio entre ellos."},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"¿Cuál de las siguientes oraciones usa correctamente la COMA?",
+   opts:[
+     "María,fue al mercado.",
+     "Juan no quiero que llegues tan tarde.",
+     "Juan, no quiero que llegues tan tarde.",
+     "Voy al mercado pero, no tengo tiempo."
+   ], ans:2,
+   exp:"La coma se usa para separar el vocativo (nombre con que nos dirigimos a alguien) del resto: 'Juan, no quiero que llegues tan tarde.'"},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"El PUNTO Y COMA (;) se usa para…",
+   opts:[
+     "Marcar el final de un texto",
+     "Unir dos oraciones relacionadas separando sus comas internas",
+     "Introducir una pregunta",
+     "Encerrar aclaraciones"
+   ], ans:1,
+   exp:"El punto y coma separa enunciados relacionados, especialmente cuando ya hay comas dentro de ellos, o une oraciones yuxtapuestas."},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"¿En cuál oración se usa INCORRECTAMENTE el punto y coma?",
+   opts:[
+     "Había que descansar; el viaje fue largo.",
+     "Tenía hambre; sin embargo, no comió.",
+     "El perro; corre por el parque.",
+     "Llegó tarde; tuvo que disculparse."
+   ], ans:2,
+   exp:"No se usa punto y coma entre sujeto y verbo. 'El perro; corre por el parque' es incorrecto. Debería ser: 'El perro corre por el parque.'"},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"Los PARÉNTESIS se usan para insertar…",
+   opts:[
+     "La idea principal de la oración",
+     "Información complementaria o aclaratoria",
+     "Preguntas retóricas",
+     "Enumeraciones largas"
+   ], ans:1,
+   exp:"Los paréntesis insertan información complementaria o aclaratoria dentro de un enunciado. Ejemplo: Pablo Neruda (1904-1973)."},
+  {cat:"🔵 Puntuación", bg:"#e91e8c",
+   q:"¿Qué diferencia hay entre la RAYA (—) y el GUION (-)?",
+   opts:[
+     "No hay diferencia",
+     "La raya es más corta",
+     "Son distintos en forma y función; la raya es más larga",
+     "Solo se diferencian en el color"
+   ], ans:2,
+   exp:"La raya (—) es un trazo horizontal más largo que el guion (-) y tiene funciones distintas: encerrar incisos, introducir diálogos, etc."},
+
+  // GRAFÍAS
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"¿Qué son las GRAFÍAS?",
+   opts:[
+     "Los fonemas de una lengua",
+     "Los signos gráficos que representan la escritura de una lengua",
+     "Las reglas de pronunciación",
+     "Los tipos de acento prosódico"
+   ], ans:1,
+   exp:"La grafía es el conjunto de signos gráficos que representan la escritura de una lengua; es decir, cómo se escriben las palabras y los sonidos."},
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"Las grafías FONÉTICAS expresan…",
+   opts:[
+     "La forma correcta de tildar",
+     "Las variaciones regionales",
+     "Cómo se pronuncian las palabras",
+     "Las reglas de mayúsculas"
+   ], ans:2,
+   exp:"Las grafías fonéticas expresan cómo se pronuncian las palabras y pueden incluir símbolos especiales que representan sonidos específicos."},
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"¿Cuál es la diferencia entre GRAFÍA y FONEMA?",
+   opts:[
+     "Son exactamente lo mismo",
+     "La grafía es escrita; el fonema es la unidad mínima de sonido",
+     "El fonema es más largo que la grafía",
+     "La grafía solo existe en inglés"
+   ], ans:1,
+   exp:"La grafía es la representación escrita (letra/signo), mientras que el fonema es la unidad de sonido más pequeña que puede cambiar el significado de una palabra."},
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"¿Cuál de estas oraciones usa CORRECTAMENTE las grafías?",
+   opts:[
+     "Tu tienes que estudiar.",
+     "Tú tienes que estudiar.",
+     "tu Tienes que Estudiar.",
+     "tú tienes que Estudiar."
+   ], ans:1,
+   exp:"'Tú' (pronombre personal) lleva tilde para diferenciarse de 'tu' (posesivo). Además, solo va en mayúscula al inicio de oración."},
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"Un error ortográfico MUY común con las grafías es…",
+   opts:[
+     "Usar mayúsculas al inicio de oraciones",
+     "Confundir B y V porque suenan igual",
+     "Colocar tilde en esdrújulas",
+     "Usar coma en enumeraciones"
+   ], ans:1,
+   exp:"La B y la V se pronuncian igual en español, lo que genera confusión al escribir. Ejemplo correcto: 'bueno' vs 'verdadero'."},
+  {cat:"🟢 Grafías", bg:"#00c9a7",
+   q:"Según el texto, ¿dónde aparecieron los primeros métodos de escritura?",
+   opts:[
+     "Solo en China",
+     "En Europa Medieval",
+     "En Egipto, Mesopotamia y China (cuarto milenio a.C.)",
+     "En América del Norte"
+   ], ans:2,
+   exp:"Los métodos de ortografía primarios se remontan al cuarto milenio a.C. y aparecieron en Egipto, Mesopotamia y China, extendiéndose rápidamente."},
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let current=0, score=0, correct=0, wrong=0, streak=0, maxStreak=0;
+let timerInterval=null, timeLeft=20, answered=false;
+let history=[];
+const ICONS=['▲','●','■','♦'];
+const TIME_MAX=20, PTS_MAX=1000;
+
+// ─── PARTICLES ─────────────────────────────────────────────────────────────
+(function(){
+  const c=document.getElementById('particles');
+  const colors=['#6c3fc5','#e91e8c','#00c9a7','#f7b731','#4a90d9'];
+  for(let i=0;i<28;i++){
+    const d=document.createElement('div');
+    d.className='particle';
+    const sz=Math.random()*60+20;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;
+      background:${colors[i%colors.length]};
+      animation-duration:${Math.random()*20+12}s;
+      animation-delay:-${Math.random()*20}s;`;
+    c.appendChild(d);
+  }
+})();
+
+// ─── FUNCTIONS ─────────────────────────────────────────────────────────────
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame(){
+  current=0; score=0; correct=0; wrong=0; streak=0; maxStreak=0; history=[];
+  show('game');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=QUESTIONS[current];
+  answered=false;
+
+  // counters
+  document.getElementById('qCounter').textContent=`${current+1} / ${QUESTIONS.length}`;
+  document.getElementById('scoreDisplay').textContent=score;
+
+  // category
+  const ct=document.getElementById('catTag');
+  ct.textContent=q.cat;
+  ct.style.background=q.bg;
+  ct.style.color=q.bg==='#00c9a7'?'#111':'#fff';
+
+  // question
+  document.getElementById('qText').textContent=q.q;
+
+  // answers
+  const ab=document.getElementById('answers');
+  ab.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='ans-btn';
+    b.innerHTML=`<span class="ans-icon">${ICONS[i]}</span>${o}`;
+    b.onclick=()=>answer(i);
+    ab.appendChild(b);
+  });
+
+  // timer
+  timeLeft=TIME_MAX;
+  updateTimer();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimer();
+    if(timeLeft<=0){ clearInterval(timerInterval); if(!answered) timeOut(); }
+  },1000);
+}
+
+function updateTimer(){
+  document.getElementById('timerNum').textContent=timeLeft;
+  document.getElementById('timerBar').style.width=`${(timeLeft/TIME_MAX)*100}%`;
+  const n=document.getElementById('timerNum');
+  n.style.color=timeLeft<=5?'#fc5c65':timeLeft<=10?'#f7b731':'#00c9a7';
+}
+
+function timeOut(){
+  answered=true;
+  const q=QUESTIONS[current];
+  wrong++; streak=0;
+  history.push({ok:false, q:q.q, correct:q.opts[q.ans]});
+  markAnswers(null, q.ans);
+  setTimeout(()=>showFeedback(false,0,q),600);
+}
+
+function answer(idx){
+  if(answered) return;
+  answered=true;
+  clearInterval(timerInterval);
+  const q=QUESTIONS[current];
+  const ok=idx===q.ans;
+  const pts=ok?Math.round(PTS_MAX*(timeLeft/TIME_MAX)):0;
+  if(ok){ score+=pts; correct++; streak++; if(streak>maxStreak) maxStreak=streak; }
+  else { wrong++; streak=0; }
+  history.push({ok, q:q.q, correct:q.opts[q.ans]});
+  markAnswers(idx, q.ans);
+  setTimeout(()=>showFeedback(ok, pts, q),500);
+}
+
+function markAnswers(chosen, correct){
+  const btns=document.querySelectorAll('.ans-btn');
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct) b.classList.add('correct');
+    else if(i===chosen) b.classList.add('wrong');
+    else if(chosen===null) b.classList.add('wrong');
+  });
+}
+
+function showFeedback(ok, pts, q){
+  const ov=document.createElement('div');
+  ov.className='feedback-overlay';
+  ov.innerHTML=`
+    <div class="feedback-emoji">${ok?'🎉':'😬'}</div>
+    <div class="feedback-title ${ok?'correct-title':'wrong-title'}">${ok?'¡Correcto!':'Incorrecto'}</div>
+    ${ok?`<div class="feedback-pts">+${pts} puntos ⭐</div>`:`<div class="feedback-pts" style="color:#fc5c65">Respuesta: <em>${q.opts[q.ans]}</em></div>`}
+    <div class="feedback-explain">${q.exp}</div>
+    <button class="btn-next" onclick="nextQuestion(this.parentNode)">${current+1<QUESTIONS.length?'Siguiente ➜':'Ver resultados 🏆'}</button>
+  `;
+  document.body.appendChild(ov);
+}
+
+function nextQuestion(ov){
+  ov.remove();
+  current++;
+  if(current<QUESTIONS.length) renderQuestion();
+  else showResults();
+}
+
+function showResults(){
+  show('results');
+  const pct=Math.round((correct/QUESTIONS.length)*100);
+  document.getElementById('finalPct').textContent=pct+'%';
+  document.getElementById('statScore').textContent=score;
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('statWrong').textContent=wrong;
+  document.getElementById('statStreak').textContent=maxStreak;
+
+  // gradient on circle
+  const circle=document.querySelector('.score-circle');
+  circle.style.background=pct>=80?`conic-gradient(#00c9a7 0%, #6c3fc5 100%)`:
+    pct>=50?`conic-gradient(#f7b731 0%, #e91e8c 100%)`:
+    `conic-gradient(#fc5c65 0%, #6c3fc5 100%)`;
+
+  // summary
+  const sl=document.getElementById('summaryList');
+  sl.innerHTML='';
+  history.forEach((h,i)=>{
+    const d=document.createElement('div');
+    d.className='summary-item'+(h.ok?' ok':'');
+    d.innerHTML=`<span class="summary-icon">${h.ok?'✅':'❌'}</span>
+      <div class="summary-text"><strong>P${i+1}:</strong> ${h.q}${!h.ok?`<br><span style="color:#00c9a7">✔ ${h.correct}</span>`:''}</div>`;
+    sl.appendChild(d);
+  });
+}
+
+function restart(){ startGame(); }
+</script>
+</body>
+</html>
